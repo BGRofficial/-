@@ -12,8 +12,8 @@
   #ui {
     position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
-    display: flex; align-items: center; gap: 14px;
-    padding: 10px 16px; border-radius: 999px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; max-width: calc(100vw - 24px); box-sizing: border-box; white-space: nowrap; border-radius: 999px;
     background: rgba(10, 12, 16, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     color: #e9e4da; font: 500 13px/1 -apple-system, "Helvetica Neue", "Apple SD Gothic Neo", sans-serif;
     letter-spacing: 0.02em; transition: opacity .6s ease; user-select: none; -webkit-user-select: none;
@@ -25,7 +25,8 @@
   }
   #ui button.on { color: #ffd59a; }
   #clock { font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
-  #scrub { width: min(42vw, 320px); accent-color: #ffd59a; }
+  #scrub { width: min(42vw, 320px); min-width: 60px; flex: 1 1 auto; accent-color: #ffd59a; }
+  @media (max-width: 520px) { #ui { gap: 6px; padding: 6px 10px; font-size: 12px; } #ui button { min-width: 0; padding: 6px 3px; } }
   .speeds { display: flex; gap: 2px; opacity: .85; }
 </style>
 </head>
@@ -200,7 +201,10 @@ void main(){
               + clamp((topAt(fi, px + 1.0) - p.y) * uRes.y / soft + 0.5, 0.0, 1.0)) * 0.25;
     if (ma > 0.0){
       float slope = (topAt(fi, px + 2.0) - topAt(fi, px - 2.0)) * uRes.y * 0.25;
-      float facing = clamp(slope * sign(p.x - uSun.x) * 0.6, 0.0, 1.0);
+      // 해 바로 아래에서 밝기가 뒤집히지 않도록 좌우 판정을 넓은 그라데이션으로 처리
+      float side = clamp((p.x - uSun.x) / mix(0.12, 0.6, clamp(uE, 0.0, 1.0)), -1.0, 1.0);
+      side = side * (1.5 - 0.5 * side * side);
+      float facing = clamp(slope * side * 0.6, 0.0, 1.0);
       float depth = top - p.y;
       float rim = exp(-max(depth, 0.0) * mix(140.0, 55.0, f)) * uSunInt * (0.25 + 0.75 * facing);
       float v = clamp((p.y - base) / max(top - base, 1e-3), 0.0, 1.0);
